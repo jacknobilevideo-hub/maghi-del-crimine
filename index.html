@@ -35,6 +35,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .chip{background:var(--pap);color:var(--ink);border:3px solid var(--ink);border-radius:999px;padding:3px 13px 3px 8px;display:flex;gap:6px;align-items:center;min-height:40px;font:400 19px/1 Lil;box-shadow:0 3px 0 var(--ink)}
 .chip canvas,#tools canvas{position:static;width:26px;height:26px}
 #hud .sp{flex:1}
+#spd{position:fixed;right:8px;top:calc(128px + var(--st));z-index:3;min-width:50px;padding:5px 9px;font-size:18px;opacity:.82;box-shadow:0 3px 0 var(--ink)}#spd.on{background:#ffd23f;opacity:1}.spv{display:flex;gap:8px;align-items:center;justify-content:space-between;font-weight:600}.spv button{font-size:17px;padding:6px 12px}.spv button.on{background:#ffd23f}
 #hud button{pointer-events:auto;padding:3px 14px;min-height:40px;font-size:18px;box-shadow:0 3px 0 var(--ink)}
 #hud button:active{box-shadow:0 0 0 var(--ink)}
 #tools{position:fixed;right:12px;bottom:14px;display:flex;gap:8px}
@@ -90,6 +91,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
   <button id="bd">Mazzi</button>
   <button id="bx">Pausa</button>
 </div>
+<button id="spd" hidden>x1</button>
 <div id="pad" hidden><i class="u"></i><i class="d"></i><i class="l"></i><i class="r"></i><s></s></div>
 <div id="tools" hidden></div>
 <button id="run" class="rb" hidden><b>B</b><small>Corri</small></button>
@@ -2226,6 +2228,7 @@ const CUR=[
 ['tam','lv2',30,67,'La Spagna','Jack ha studiato in Spagna, accanto a Juan Tamariz e Dani DaOrtiz.'],
 ['eif','lv3',9,49,'Un mazzo mischiato bene','Le carte si possono ordinare in così tanti modi che, se mischi davvero bene, quell\'ordine non è mai uscito prima. In tutta la storia.'],
 ['scu','bar',28,1,'Scuola di magia Hydemind','Fondata da Jack nel 2020. Più di 1.300 lezioni in video, e più di trentamila studenti che hanno fatto l\'accesso da tutto il mondo.'],
+['ins','bar',21,8,'Chi insegna nella scuola','Gli insegnanti sono 57: Hyde per il cubo, Dani DaOrtiz per la psicologia, Shin Lim per la cartomagia visiva. Gli altri li trovi al banco della scuola, in fondo al bar.'],
 ['bos','bar',6,13,'Il primo borseggio','In un quadro di Bosch un mago fa il gioco dei bussolotti. Mentre tutti guardano le mani, uno del pubblico si fa sfilare la borsa.'],
 ['erd','bar',23,2,'Chi era Erdnase?','Nel 1902 esce il libro più famoso sulle carte. Lo firma S. W. Erdnase. Nessuno ha mai scoperto con certezza chi fosse.'],
 ['wat','stanza',15,3,'Le Watermelon in Polonia','È il mazzo raro a cui Jack tiene di più. Lo ha dimenticato in Polonia e lo ha ritrovato mesi dopo.'],
@@ -2486,10 +2489,10 @@ function myArt(g,id){const o=INK,bx=(c)=>{vE(g,24,60.6,17,2.6,'rgba(30,24,60,.2)
   g.fillStyle='#c9a35a';g.font='700 5.2px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText('LEVITAS',22,49.4)}
  clip(()=>{vP(g,[10,3,17,3,3,42,3,27],'rgba(255,255,255,.12)')})}
 function worldsC(){const tt=mode=='title';const R=(go,a,b)=>`<div class="go" data-go="${go}"><span>${a} · ${b}</span><span>vai ›</span></div>`;
- $('wg').innerHTML='<h3>Modalità creatore<i>tocca dove vuoi andare</i></h3>'+`<div class="go" data-go="life"><span>Possibilità infinite</span><span>${window.__gl?'sì':'no'}</span></div>`
+ $('wg').innerHTML='<h3>Modalità creatore<i>tocca dove vuoi andare</i></h3>'+`<div class="go" data-go="life"><span>Possibilità infinite</span><span>${window.__gl?'sì':'no'}</span></div><div class="spv"><span>Velocità</span><span>${SPV.map(v=>`<button data-sp="${v}" class="${v==(window.__sp||1)?'on':''}">x${v}</button>`).join(' ')}</span></div>`
   +'<h3>Mondo 1 · Blackpool</h3>'+R('hub','1-0','Il lungomare')+R('fair','1-0','La fiera di giorno')+R('l0','1-1','Winter Gardens')+R('l1','1-2','Hotel')+R('l2','1-3','Teatro')+R('tw','Extra','La Torre')+R('bar','Extra','Il bar dei maghi')+R('st','Scena','La stanza, prima del teatro')+R('mo','Gioco','Le tre carte di Dani')+R('la','Gioco','Il lancio di carte')+R('sf','Scena','L\'ultima sera')+R('vi','Scena','Il viaggio di ritorno')+R('h0','Secondo giro','Winter Gardens')+R('h1','Secondo giro','Hotel')+R('h2','Secondo giro','Teatro')+R('h3','Secondo giro','La Torre')+R('l4','Vecchia','La stanza segreta')
   +'<h3>Mondo 2 · Lignano</h3>'+R('lig','2-0','Il paese')+R('boat','2-1','Il gommone')+R('isle','2-1','L\'isola, a piedi')+R('pin','2-2','Pineta in risciò')+R('cube','2-3','Il Cubo di Hyde')+'<h3>Mondo 3 · Varese, Assokappa<i>in arrivo</i></h3>';
- $('wg').onclick=e=>{const d=e.target.closest('[data-go]');if(!d||!S.cre)return;const k=d.dataset.go;if(k=='life'){window.__gl=window.__gl?0:99;worldsC();return}
+ $('wg').onclick=e=>{const v=e.target.closest('[data-sp]');if(v&&S.cre){window.__sp=+v.dataset.sp;spUi();const y=$('wg').scrollTop;worldsC();$('wg').scrollTop=y;return}const d=e.target.closest('[data-go]');if(!d||!S.cre)return;const k=d.dataset.go;if(k=='life'){window.__gl=window.__gl?0:99;worldsC();return}
   const go={hub:()=>goHub(),fair:()=>goFair(),l0:()=>goLevel(0),l1:()=>goLevel(1),l2:()=>goLevel(2),l4:()=>goLevel(4),tw:()=>goSide(3),st:()=>goStanza(),sf:()=>goStanza(1),mo:()=>goMonte(),la:()=>goLancio(),vi:()=>viaCasa(),h0:()=>goLevel(0,1),h1:()=>goLevel(1,1),h2:()=>goLevel(2,1),h3:()=>goSide(3,1),bar:()=>goBar(),lig:()=>goLig(),boat:()=>goBoat(),pin:()=>goPin(),cube:()=>goCube(),isle:()=>{goBoat();for(const o of BO.it)if(o.k=='dk'){o.got=1;o.g=0;st.book++;st.got.push(o.dk)}boatLand()}}[k];
   $('wm').hidden=true;$('title').hidden=true;paused=false;dq=null;$('dlg').hidden=true;if(tt){S.intro=1;S.clue=S.clue||1;S.night=1;mode='hub'}fade(go)};
  paused=true;$('pause').hidden=true;$('wm').hidden=false;$('wx').focus()}
@@ -2504,7 +2507,7 @@ function coll(){if(dq||fadeS||mode=='title'||mode=='end')return;const n=Object.k
  paused=true;$('pause').hidden=true;$('coll').hidden=false;$('cx').focus()}
 $('bd').onclick=()=>{coll();$('bd').blur()};$('wb').onclick=worlds;$('wx').onclick=()=>{$('wm').hidden=true;paused=false};$('cx').onclick=()=>{$('coll').hidden=true;paused=false};$('sx').onclick=()=>{$('sch').hidden=true;paused=false};
 const padSet=()=>{const v=coarse?(mode=='play'&&L&&!L.side&&!L.boat?258:206)+SAF('sab'):0;if(v!=view.padC){view.padC=v;if(!pan){view.pad=v/view.css}}};
-function ui(){padSet();tbUi();itemUi();{const c=document.body.classList;c.toggle('mini',mode=='play'&&!!L.mini);c.toggle('viag',mode=='play'&&L.id=='viaggio');c.toggle('lan',mode=='play'&&L.id=='lancio')}const play=mode=='play',on=play||mode=='hub';$('hud').hidden=!on;$('pad').hidden=!on;$('run').hidden=!on;$('tools').hidden=!play||!!L.side||!!L.boat;$('run').querySelector('small').textContent=play&&L.boat&&!BO.land?(L.pin?'Pedala':'Gas'):'Corri';
+function ui(){spUi();padSet();tbUi();itemUi();{const c=document.body.classList;c.toggle('mini',mode=='play'&&!!L.mini);c.toggle('viag',mode=='play'&&L.id=='viaggio');c.toggle('lan',mode=='play'&&L.id=='lancio')}const play=mode=='play',on=play||mode=='hub';$('hud').hidden=!on;$('pad').hidden=!on;$('run').hidden=!on;$('tools').hidden=!play||!!L.side||!!L.boat;$('run').querySelector('small').textContent=play&&L.boat&&!BO.land?(L.pin?'Pedala':'Gas'):'Corri';
  document.querySelectorAll('#hud .chip')[0].hidden=!play;$('bd').textContent='Mazzi '+Object.keys(S.decks).length+'/'+DECKS.length;actUi();
  $('lfc').hidden=!play;$('bd').hidden=play;
  if(play){{const c=$('i3'),g=c.getContext('2d'),n=st.lmax||3;c.width=(n*15+2)*4;c.style.width=(n*15+2)+'px';g.setTransform(4,0,0,4,0,0);g.lineJoin='round';for(let i=0;i<n;i++){const x=8.5+i*15;g.beginPath();g.moveTo(x,14);g.bezierCurveTo(x-10,6.4,x-5.4,.4,x,5);g.bezierCurveTo(x+5.4,.4,x+10,6.4,x,14);g.fillStyle=i<st.life?'#e0483c':'#dcd8e6';g.fill();g.strokeStyle=INK;g.lineWidth=1.3;g.stroke()}}$('h1').textContent=st.book+' / '+st.tot;$('h2').textContent=st.film+' / '+st.ft;TB.forEach(([k])=>{const b=$('t-'+k);b.classList.toggle('off',!st[k]);b.querySelector('b').textContent=st[k];b.hidden=k=='smoke'&&lvI==0})}
@@ -3357,7 +3360,10 @@ function drawTitle(){const w=cv.width,h=cv.height,q=w/innerWidth,ls=w>h*1.15,ct=
  fall(5,31,1.5);X.fillStyle=TC.vg;X.fillRect(0,0,w,h)}
 
 /* ───────── AVVIO ───────── */
-let last=0;function frame(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;if(!paused)update(dt);draw();music();requestAnimationFrame(frame)}
+const SPV=[1,2,5,8],spN=()=>S.cre&&mode!='title'?window.__sp||1:1;
+function spUi(){const b=$('spd'),v=window.__sp||1;b.hidden=!S.cre||mode=='title'||mode=='end';b.textContent='x'+v;b.classList.toggle('on',v>1)}
+$('spd').onclick=()=>{audioOn();window.__sp=SPV[(SPV.indexOf(window.__sp||1)+1)%4];spUi();$('spd').blur()};
+let last=0;function frame(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;if(!paused){const n=spN();for(let i=0;i<n&&!paused;i++)update(dt)}draw();music();requestAnimationFrame(frame)}
 function boot(d){if(d&&d.S)S=Object.assign(S,d.S);goHub();mode='title';MQ.length=0;nextMsg();titleUi();ui();requestAnimationFrame(frame)}
 const fonts=document.fonts?.load?Promise.race([Promise.all([document.fonts.load('12px Lil','A'),document.fonts.load('500 12px Fred','A')]),new Promise(r=>setTimeout(r,1500))]):Promise.resolve();
 window.claude?.hot?.snapshot?.(()=>({S}));
